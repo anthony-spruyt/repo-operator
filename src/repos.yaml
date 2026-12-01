@@ -359,7 +359,7 @@ repos:
       lint.sh:
         vars:
           # renovate: datasource=docker depName=ghcr.io/anthony-spruyt/megalinter-spruyt-labs
-          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-spruyt-labs:v3.1.11@sha256:d3bc8386bccc5efc71eb4882ccd9623ba3efecd2a09f85c646c39a4726a440bb"
+          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-spruyt-labs:v3.1.12@sha256:381ea213d17d68eccbba4496245c08d25593e518ba6b014f2d9ca82e335d1882"
       .devcontainer/devcontainer.json:
         content:
           customizations:
