@@ -667,7 +667,7 @@ conditionalGroups:
       lint.sh:
         vars:
           # renovate: datasource=docker depName=ghcr.io/anthony-spruyt/megalinter-base
-          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-base:1.0.8@sha256:cb92396af788ef0da94748548bd8db4733daa45e7beba2e44b57a6a3d954a5f6"
+          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-base:1.0.9@sha256:f658b51a68e179b886ca234c6e3deb8090610262ee5adb640947aa7a943b44db"
   - when:
       allOf: [megalinter-flavor, cpp]
       noneOf: [go, typescript]
@@ -675,7 +675,7 @@ conditionalGroups:
       lint.sh:
         vars:
           # renovate: datasource=docker depName=ghcr.io/anthony-spruyt/megalinter-cpp
-          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-cpp:1.1.8@sha256:3f125351e049eb07b1fc301c7f3ccfa5a43b282a28843660756835d485aab7f6"
+          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-cpp:1.1.9@sha256:c2b6b86bf596ab670d92596b19162c127a517487b3786caee259daf15fbd937a"
   - when:
       allOf: [megalinter-flavor, go]
       noneOf: [cpp, python, typescript]
@@ -683,7 +683,7 @@ conditionalGroups:
       lint.sh:
         vars:
           # renovate: datasource=docker depName=ghcr.io/anthony-spruyt/megalinter-go
-          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-go:2.1.9@sha256:dc46e59bac577c3fb4134b17ccf8908733f40ac6b3b55050c2597e3bb6c288be"
+          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-go:2.1.10@sha256:7a60acacac0a4babaa2bc190c37cff3eda707ffdffa78857028bd3a3f645f4f1"
   - when:
       allOf: [megalinter-flavor, python]
       noneOf: [cpp, go, typescript]
@@ -691,7 +691,7 @@ conditionalGroups:
       lint.sh:
         vars:
           # renovate: datasource=docker depName=ghcr.io/anthony-spruyt/megalinter-python
-          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-python:1.1.8@sha256:0792f4f9bda14684749a7112e797a4ebb57acd7778e3c5b3321d7ab3cc1beb42"
+          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-python:1.1.9@sha256:15fac4774dcba457940d6150efa15d5e98ffb81464fe7cd90eda55f755da7c96"
   - when:
       allOf: [megalinter-flavor, typescript]
       noneOf: [cpp, go, python]
@@ -699,7 +699,7 @@ conditionalGroups:
       lint.sh:
         vars:
           # renovate: datasource=docker depName=ghcr.io/anthony-spruyt/megalinter-typescript
-          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-typescript:1.0.8@sha256:929a0df0e1103d5664ac10773bf2602b47566965dfee41dd66fb408680f97b6a"
+          megalinterImage: "ghcr.io/anthony-spruyt/megalinter-typescript:1.0.9@sha256:862991ae3b1477cddeb3264153f0fdbcf4fc57e546fab329ca6b4cd0aab49e7f"
   - when:
       allOf: [megalinter-flavor, go]
     files:
