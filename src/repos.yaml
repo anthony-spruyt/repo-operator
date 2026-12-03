@@ -303,7 +303,7 @@ repos:
             "ghcr.io/devcontainers-extra/features/npm-package":
               package: "jsonata"
               # renovate: datasource=npm depName=jsonata
-              version: "2.2.2"
+              version: "2.3.0"
       .mergify.yml:
         vars:
           gateFilesExtra: 'src/|test/ci/|test/fixtures/formatting-layers/|lint\.sh$|'
