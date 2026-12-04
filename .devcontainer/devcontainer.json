@@ -40,11 +40,11 @@
       "gojqVersion": "0.12.20"
     },
     "ghcr.io/devcontainers-extra/features/renovate-cli": {
-      "version": "44.240.0"
+      "version": "44.257.9"
     },
     "ghcr.io/devcontainers-extra/features/npm-package": {
       "package": "jsonata",
-      "version": "2.2.2"
+      "version": "2.3.0"
     }
   },
   "initializeCommand": "bash ${localWorkspaceFolder}/.devcontainer/initialize.sh",
