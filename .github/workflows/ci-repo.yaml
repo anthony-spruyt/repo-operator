@@ -53,7 +53,7 @@ jobs:
       - name: "Install jsonata"
         env:
           # renovate: depName=jsonata datasource=npm
-          JSONATA_VERSION: "2.3.0"
+          JSONATA_VERSION: "2.3.1"
         run: |
           prefix="$RUNNER_TEMP/jsonata"
           mkdir -p "$prefix"
