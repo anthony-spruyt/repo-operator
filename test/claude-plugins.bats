@@ -23,6 +23,7 @@ echo "$*" >>"$CALLS"
 case "$*" in
   "plugin list --json") cat "$FAKE_LIST" ;;
   "plugin marketplace list --json") cat "$FAKE_MARKETS" ;;
+  "plugin marketplace update") [ -z "${STDIN_SEEN:-}" ] || cat >"$STDIN_SEEN" ;;
   "plugin install "*) [ -z "${FAKE_FAIL_INSTALL:-}" ] ;;
   "plugin marketplace add "*) [ -z "${FAKE_FAIL_MARKET_ADD:-}" ] ;;
   *) true ;;
@@ -159,6 +160,25 @@ run_script() {
   grep -qxF 'plugin update agent-kit@aspruyt-plugins --scope user' "$CALLS"
   grep -qxF 'plugin update proj@aspruyt-plugins --scope project' "$CALLS"
   run ! grep -q 'foreign@' "$CALLS"
+}
+
+@test "does not try to update bundled builtin plugins" {
+  installed agent-kit@aspruyt-plugins user
+  jq '. + [{id: "cc-plugin-verbs@builtin", scope: "user", installPath: null}]' "$FAKE_LIST" >"$FAKE_LIST.tmp"
+  mv "$FAKE_LIST.tmp" "$FAKE_LIST"
+  run_script
+  [ "$status" -eq 0 ]
+  grep -qxF 'plugin update agent-kit@aspruyt-plugins --scope user' "$CALLS"
+  run ! grep -q '@builtin' "$CALLS"
+}
+
+@test "the marketplace refresh gets stdin closed so it cannot wait on it" {
+  export STDIN_SEEN="${BATS_TEST_TMPDIR}/stdin-seen"
+  cd "$WS"
+  run bash "$SCRIPT" <<<"unread input"
+  [ "$status" -eq 0 ]
+  [ -f "$STDIN_SEEN" ]
+  [ ! -s "$STDIN_SEEN" ]
 }
 
 @test "updates run after installs" {
