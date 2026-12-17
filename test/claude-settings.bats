@@ -27,6 +27,12 @@ devcontainer_json() {
   done
 }
 
+# Over SSH each marketplace update probes and clones github.com:22, which stalls post-start when port 22 is throttled
+@test "the devcontainer remoteEnv makes Claude Code clone plugin marketplaces over HTTPS" {
+  value="$(devcontainer_json | jq -r '.remoteEnv.CLAUDE_CODE_PLUGIN_PREFER_HTTPS')"
+  [ "${value}" = "1" ]
+}
+
 @test "the settings env block holds no permission switch Claude Code drops" {
   for key in ${RM_SWITCHES} CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS; do
     run jq -e --arg k "${key}" '.env | has($k) | not' "${SETTINGS}"
