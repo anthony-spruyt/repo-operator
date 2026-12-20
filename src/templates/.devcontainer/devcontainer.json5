@@ -40,7 +40,7 @@
       // renovate: datasource=github-releases depName=jqlang/jq
       "jqVersion": "1.8.2",
       // renovate: datasource=github-releases depName=mikefarah/yq
-      "yqVersion": "4.54.3",
+      "yqVersion": "4.55.1",
       // renovate: datasource=github-releases depName=itchyny/gojq
       "gojqVersion": "0.12.20"
     }
