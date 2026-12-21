@@ -4,7 +4,7 @@
 set -euo pipefail
 
 # renovate: depName=renovate datasource=npm
-RENOVATE_VERSION="45.17.1"
+RENOVATE_VERSION="45.32.5"
 
 MIN_AGE_SECONDS=$((7 * 86400))
 KEEP_NEWEST=50
