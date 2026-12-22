@@ -42,7 +42,7 @@
       // renovate: datasource=github-releases depName=mikefarah/yq
       "yqVersion": "4.55.1",
       // renovate: datasource=github-releases depName=itchyny/gojq
-      "gojqVersion": "0.12.20"
+      "gojqVersion": "0.12.21"
     }
   },
   "initializeCommand": "bash $${localWorkspaceFolder}/.devcontainer/initialize.sh",
