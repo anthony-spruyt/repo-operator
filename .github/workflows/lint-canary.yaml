@@ -52,7 +52,7 @@ jobs:
 
       - name: Render planned files
         if: steps.needed.outputs.run == 'true'
-        uses: anthony-spruyt/xfg@ffd65eaa976a2bf83e0774a73a7c95a3b1220dda # v9.0.2
+        uses: anthony-spruyt/xfg@833e087a88b1495816a18960225268cedd4f8594 # v9.0.4
         with:
           config: ./src
           dry-run: true
