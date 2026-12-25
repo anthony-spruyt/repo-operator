@@ -43,8 +43,38 @@ answer() {
   jq -e 'keys == ["hooks"] and (.hooks | keys) == ["PermissionRequest"]' "$SETTINGS"
 }
 
+# Runs the Dockerfile's install step against temp paths instead of the image's
+install_step() {
+  local step
+  step="$(awk '
+    /^RUN / { run = 1; buf = "" }
+    run {
+      cont = sub(/\\$/, "")
+      buf = buf $0
+      if (!cont) { run = 0; if (buf ~ /managed-settings\.json/) print buf }
+    }' "${TEMPLATES}/Dockerfile")"
+  [ -n "$step" ]
+  step="${step#RUN }"
+  step="${step//\/usr\/local\/share\/claude-managed-settings.json/$SETTINGS}"
+  sh -ec "${step//\/etc\/claude-code\/managed-settings.json/$1}"
+}
+
 @test "the image installs the hook as managed settings" {
-  grep -qx 'COPY claude-managed-settings.json /etc/claude-code/managed-settings.json' "${TEMPLATES}/Dockerfile"
+  grep -qx 'COPY claude-managed-settings.json /usr/local/share/claude-managed-settings.json' "${TEMPLATES}/Dockerfile"
+  target="${BATS_TEST_TMPDIR}/etc/claude-code/managed-settings.json"
+  install_step "$target"
+  cmp "$SETTINGS" "$target"
+  [ "$(stat -c %a "$target")" = 644 ]
+}
+
+# Coder mounts its own file there, read-only, during the build
+@test "an existing managed settings file is left alone" {
+  target="${BATS_TEST_TMPDIR}/managed-settings.json"
+  echo '{}' >"$target"
+  chmod 400 "$target"
+  install_step "$target"
+  [ "$(cat "$target")" = '{}' ]
+  [ "$(stat -c %a "$target")" = 400 ]
 }
 
 # A COPY of a file that is not synced breaks the image build in every repo

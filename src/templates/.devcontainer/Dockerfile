@@ -13,8 +13,10 @@ RUN printf '%s\n' \
     > /etc/ssh/ssh_config.d/github.conf
 
 # In the image, not ~/.claude, which is shared with the host.
-COPY claude-managed-settings.json /etc/claude-code/managed-settings.json
-RUN chmod 644 /etc/claude-code/managed-settings.json
+# Coder mounts its own file at the target, read-only, during the build, so never write over one.
+COPY claude-managed-settings.json /usr/local/share/claude-managed-settings.json
+RUN [ -e /etc/claude-code/managed-settings.json ] || \
+    install -Dm644 /usr/local/share/claude-managed-settings.json /etc/claude-code/managed-settings.json
 
 # Coder workspaces inject NEXUS_URL via envbuilder_env; local devcontainers get no apt caching unless the user exports it.
 ARG NEXUS_URL=""
