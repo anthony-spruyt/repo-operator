@@ -5,6 +5,8 @@ files:
     content: "@templates/.devcontainer/.gitignore"
   .devcontainer/Dockerfile:
     content: "@templates/.devcontainer/Dockerfile"
+  .devcontainer/claude-managed-settings.json:
+    content: "@templates/.devcontainer/claude-managed-settings.json"
   .devcontainer/devcontainer.json:
     content: "@templates/.devcontainer/devcontainer.json5"
   .devcontainer/podman-seccomp.json:

@@ -12,6 +12,10 @@ RUN printf '%s\n' \
     '    ConnectTimeout 10' \
     > /etc/ssh/ssh_config.d/github.conf
 
+# In the image, not ~/.claude, which is shared with the host.
+COPY claude-managed-settings.json /etc/claude-code/managed-settings.json
+RUN chmod 644 /etc/claude-code/managed-settings.json
+
 # Coder workspaces inject NEXUS_URL via envbuilder_env; local devcontainers get no apt caching unless the user exports it.
 ARG NEXUS_URL=""
 RUN set -eu; \
