@@ -3,6 +3,15 @@ ARG BASE_REGISTRY=docker.io
 # renovate: datasource=docker depName=docker.io/aspruyt/devcontainer-common versioning=semver
 FROM $BASE_REGISTRY/aspruyt/devcontainer-common:2.5.10@sha256:d23db460217650573bba9c1b9e32824117910773ffd35eaf2cc50d10fa86e6fb
 
+# SSH to GitHub can stall on port 22. HostKeyAlias keeps the key check on the github.com known_hosts entry.
+RUN printf '%s\n' \
+    'Host github.com' \
+    '    HostName ssh.github.com' \
+    '    Port 443' \
+    '    HostKeyAlias github.com' \
+    '    ConnectTimeout 10' \
+    > /etc/ssh/ssh_config.d/github.conf
+
 # Coder workspaces inject NEXUS_URL via envbuilder_env; local devcontainers get no apt caching unless the user exports it.
 ARG NEXUS_URL=""
 RUN set -eu; \
@@ -21,15 +30,6 @@ RUN set -eu; \
         } > /etc/apt/sources.list.d/ubuntu.sources; \
         : > /etc/apt/sources.list; \
     fi
-
-# SSH to GitHub can stall on port 22. HostKeyAlias keeps the key check on the github.com known_hosts entry.
-RUN printf '%s\n' \
-    'Host github.com' \
-    '    HostName ssh.github.com' \
-    '    Port 443' \
-    '    HostKeyAlias github.com' \
-    '    ConnectTimeout 10' \
-    > /etc/ssh/ssh_config.d/github.conf
 
 HEALTHCHECK NONE
 
