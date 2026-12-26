@@ -37,15 +37,15 @@
     },
     "ghcr.io/eitsupi/devcontainer-features/jq-likes": {
       "jqVersion": "1.8.2",
-      "yqVersion": "4.54.3",
-      "gojqVersion": "0.12.20"
+      "yqVersion": "4.55.1",
+      "gojqVersion": "0.12.21"
     },
     "ghcr.io/devcontainers-extra/features/renovate-cli": {
-      "version": "45.17.1"
+      "version": "45.32.5"
     },
     "ghcr.io/devcontainers-extra/features/npm-package": {
       "package": "jsonata",
-      "version": "2.3.2"
+      "version": "2.3.3"
     }
   },
   "initializeCommand": "bash ${localWorkspaceFolder}/.devcontainer/initialize.sh",
