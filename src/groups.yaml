@@ -509,7 +509,7 @@ groups:
           features:
             "ghcr.io/devcontainers-extra/features/renovate-cli":
               # renovate: datasource=npm depName=renovate
-              version: "45.32.5"
+              version: "45.45.3"
       renovate.json:
         template: true
         content: "@templates/renovate.json5"
