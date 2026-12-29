@@ -998,6 +998,7 @@
         ".github/ISSUE_TEMPLATE/feature_request.yml",
         ".github/pull_request_template.md",
         ".github/workflows/ci.yaml",
+        ".github/workflows/label-rerun.yaml",
         ".github/workflows/pr-title.yaml",
         ".github/workflows/trivy-scan.yaml",
         ".markdownlint.json",
