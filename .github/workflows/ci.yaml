@@ -51,8 +51,9 @@ jobs:
     timeout-minutes: 10
     needs:
       - "lint"
+    # !cancelled(), not always(): label-rerun.yaml cancels this run and waits for it to end
     if: >-
-      always() &&
+      !cancelled() &&
       (github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'))
     permissions:

@@ -43,7 +43,7 @@ jobs:
 
           # A label added as the PR opens can arrive before its CI run is listed
           for _ in $(seq 12); do
-            run_id=$(gh api -X GET "$runs" -f event=pull_request -f head_sha="$HEAD_SHA" -F per_page=100 --jq "$own.id // empty") ||
+            run_id=$(gh api -X GET "$runs" -f event=pull_request -f head_sha="$HEAD_SHA" -f branch="$HEAD_REF" -F per_page=100 --jq "$own.id // empty") ||
               fail "cannot list the CI runs of $HEAD_SHA"
             [ -n "$run_id" ] && break
             sleep 5
@@ -55,7 +55,7 @@ jobs:
           if [ "$status" != completed ]; then
             cancelled=true
             gh api -X POST "$run/cancel" >/dev/null || cancelled=false
-            # Jobs that ignore a cancel are stopped by GitHub after 5 minutes
+            # GitHub force-stops cancelled jobs after 5 minutes; always() jobs, like summary, run on to their end
             for _ in $(seq 84); do
               status=$(gh api "$run" --jq .status) || fail "cannot read CI run $run_id"
               [ "$status" = completed ] && break
@@ -69,6 +69,7 @@ jobs:
           # Re-running an older commit's run would cancel the CI of a newer push
           latest=$(gh api -X GET "$runs" -f event=pull_request -f branch="$HEAD_REF" -F per_page=100 --jq "$own.head_sha // empty") ||
             fail "cannot list the CI runs of the PR branch"
+          [ -n "$latest" ] || fail "no CI run listed for the PR branch"
           if [ "$latest" != "$HEAD_SHA" ]; then
             echo "::notice::A newer commit has its own CI run: nothing to re-run"
             exit 0

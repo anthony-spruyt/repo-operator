@@ -51,15 +51,19 @@ case "$method $endpoint" in
   own='"head_repository":{"full_name":"o/r"}'
   if [[ -n "${param[head_sha]:-}" ]]; then
     [[ "${param[head_sha]}" == head ]]
-    run="{\"id\":42,$own}"
+    run="{\"id\":42,\"head_branch\":\"feat\",$own}"
     (($(grep -c 'head_sha=' "$FAKE_CALLS") <= ${FAKE_LATE:-0})) && run=""
+    # Another PR's run on the same commit, listed first
+    [[ -z "${FAKE_TWIN:-}" ]] || run="{\"id\":43,\"head_branch\":\"twin\",$own}${run:+,$run}"
   else
     [[ "${param[branch]}" == feat ]]
-    run="{\"head_sha\":\"${FAKE_LATEST:-head}\",$own}"
+    latest=${FAKE_LATEST-head}
+    run=""
+    [[ -z "$latest" ]] || run="{\"head_sha\":\"$latest\",\"head_branch\":\"feat\",$own}"
   fi
-  other='{"id":99,"head_sha":"other","head_repository":{"full_name":"fork/r"}}'
+  other='{"id":99,"head_sha":"other","head_branch":"feat","head_repository":{"full_name":"fork/r"}}'
   [[ -z "${FAKE_FORK:-}" ]] || run="$other${run:+,$run}"
-  json="{\"workflow_runs\":[$run]}"
+  json=$(jq -c --arg branch "${param[branch]:-}" '.workflow_runs |= map(select($branch == "" or .head_branch == $branch))' <<<"{\"workflow_runs\":[$run]}")
   ;;
 "GET repos/o/r/actions/runs/42")
   read -r -a statuses <<<"${FAKE_STATUSES:-completed}"
@@ -140,11 +144,24 @@ EOF
   [ "$output" = '[null,{"group":"label-rerun-${{ github.event.pull_request.number }}","cancel-in-progress":false}]' ]
 }
 
+@test "the step looks up the pull request's head commit and branch" {
+  run yq -o=json -I0 '.jobs.rerun.steps[] | select(.name == "Re-run CI") | .env | [.HEAD_SHA, .HEAD_REF]' "$TEMPLATE"
+  [ "$output" = '["${{ github.event.pull_request.head.sha }}","${{ github.event.pull_request.head.ref }}"]' ]
+}
+
 @test "a finished run is re-run as it is" {
   fake_gh
   run_step
   [ "$status" -eq 0 ]
   [ "$(posts)" = "rerun" ]
+}
+
+@test "the PR's own run is picked when another branch has a run on the same commit" {
+  fake_gh
+  FAKE_TWIN=1 run_step
+  [ "$status" -eq 0 ]
+  [ "$(posts)" = "rerun" ]
+  grep -qx 'api -X POST repos/o/r/actions/runs/42/rerun' "$CALLS"
 }
 
 @test "a running run is cancelled, and re-run only once it has stopped" {
@@ -172,14 +189,27 @@ EOF
 
 @test "a failed API call fails the job with an error" {
   fake_gh
-  for call in 'head_sha=' 'runs/42 --jq' 'branch=' '/rerun$'; do
+  while IFS='|' read -r call want; do
     FAKE_FAIL="$call" run_step
-    [ "$status" -eq 1 ] && [[ "$output" == *"::error::"* ]] || {
+    [ "$status" -eq 1 ] && [[ "$output" == *"::error::$want"* ]] || {
       echo "$call failing: status $status"
       return 1
     }
     [ "$call" = '/rerun$' ] || [ -z "$(posts)" ]
-  done
+  done <<'EOF'
+head_sha=|cannot list the CI runs of head
+runs/42 --jq|cannot read CI run 42
+pull_request -f branch=|cannot list the CI runs of the PR branch
+/rerun$|cannot re-run CI run 42
+EOF
+}
+
+@test "an empty run list for the PR branch fails the job and re-runs nothing" {
+  fake_gh
+  FAKE_LATEST="" run_step
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"::error::no CI run listed for the PR branch"* ]]
+  [ -z "$(posts)" ]
 }
 
 @test "a cancel refused because the run just finished still re-runs it" {

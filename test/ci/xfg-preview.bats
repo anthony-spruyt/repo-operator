@@ -32,6 +32,35 @@ plan_label() {
   yq -r '.repos[] | select(.git == "https://github.com/anthony-spruyt/repo-operator.git") | .files[".github/workflows/label-rerun.yaml"].vars.label' "$REPO_ROOT/src/repos.yaml"
 }
 
+# preview_if <event> <ref> <lint result> <cancelled> - xfg-preview's if, rewritten to jq; any other function or context fails jq
+preview_if() {
+  local expr
+  expr=$(yq -r '.jobs["xfg-preview"].if' "$CI")
+  # GitHub adds success() to an if with no status function
+  grep -qE '(always|cancelled|success|failure)\(\)' <<<"$expr" || expr="success() && ($expr)"
+  expr=$(sed -E -e 's/always\(\)/true/g' -e 's/!cancelled\(\)/($cancelled | not)/g' -e 's/success\(\)/($lint == "success" and ($cancelled | not))/g' \
+    -e 's/github\.event_name/$event/g' -e 's/github\.ref/$ref/g' -e 's/&&/and/g' -e 's/\|\|/or/g' -e "s/'/\"/g" <<<"$expr")
+  jq -n --arg event "$1" --arg ref "$2" --arg lint "$3" --argjson cancelled "$4" "$expr"
+}
+
+@test "xfg-preview runs on a PR or branch dispatch whatever lint's result, and stops with a cancelled run" {
+  while read -r event ref lint cancelled want; do
+    run preview_if "$event" "$ref" "$lint" "$cancelled"
+    [ "$output" = "$want" ] || {
+      echo "event=$event ref=$ref lint=$lint cancelled=$cancelled: got '$output', want $want"
+      return 1
+    }
+  done <<'EOF'
+pull_request refs/pull/7/merge success false true
+pull_request refs/pull/7/merge failure false true
+pull_request refs/pull/7/merge success true false
+pull_request refs/pull/7/merge failure true false
+workflow_dispatch refs/heads/feat skipped false true
+workflow_dispatch refs/heads/main skipped false false
+push refs/heads/main success false false
+EOF
+}
+
 @test "xfg-preview decides with xfg-preview-needed.sh from the PR's own changes" {
   run yq -o=json -I0 '.jobs["xfg-preview"].steps[] | select(.name == "Checkout") | .with["fetch-depth"]' "$CI"
   [ "$output" = "2" ]

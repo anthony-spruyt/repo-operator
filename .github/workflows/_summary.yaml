@@ -29,10 +29,16 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          # --jq runs once per page, so emit one job per line and slurp them into one list
-          job_lines=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
-            --jq '.jobs[] | select(.name != "summary / Check Results") | {name: .name, conclusion: .conclusion}')
-          jobs_json=$(jq -s . <<<"$job_lines")
+          # Judge once every job has a conclusion, which the API can fill in late
+          for _ in $(seq 12); do
+            # --jq runs once per page, so emit one job per line and slurp them into one list
+            job_lines=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
+              --jq '.jobs[] | select(.name != "summary / Check Results") | {name: .name, conclusion: .conclusion}')
+            jobs_json=$(jq -s . <<<"$job_lines")
+            pending=$(jq -r '[.[] | select(.conclusion == null) | .name] | join(", ")' <<<"$jobs_json")
+            [ -z "$pending" ] && break
+            sleep 5
+          done
 
           {
             echo "## CI Results"
@@ -56,6 +62,11 @@ jobs:
 
           if echo "$jobs_json" | jq -e '.[] | select(.conclusion == "failure" or .conclusion == "cancelled")' > /dev/null 2>&1; then
             echo "::error::One or more jobs failed or were cancelled"
+            exit 1
+          fi
+
+          if [ -n "$pending" ]; then
+            echo "::error::No result after a minute of waiting for: $pending"
             exit 1
           fi
 
