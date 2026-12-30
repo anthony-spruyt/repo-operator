@@ -1,8 +1,3 @@
-merge_queue:
-  # Batches can fail on a flaky mid-batch state; trust the later batch that
-  # contains the same PR rather than dequeuing it.
-  skip_intermediate_results: true
-
 queue_rules:
   # merge_protections decide who may merge; auto_merge_conditions queue the PR
   # once they pass. Mergify injects the ruleset check as success OR neutral OR

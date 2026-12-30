@@ -38,7 +38,13 @@ else
   cat "${pages[@]}"
 fi
 EOF
-  chmod +x "$BATS_TEST_TMPDIR/bin/gh"
+  # Stands in for time passing: FAKE_SETTLED is what the page holds after a wait
+  cat >"$BATS_TEST_TMPDIR/bin/sleep" <<'EOF'
+#!/usr/bin/env bash
+echo "sleep $*" >>"$FAKE_CALLS"
+[[ -z "${FAKE_SETTLED:-}" ]] || cp "$FAKE_SETTLED" "${FAKE_SETTLED%.settled}"
+EOF
+  chmod +x "$BATS_TEST_TMPDIR/bin/gh" "$BATS_TEST_TMPDIR/bin/sleep"
   export PATH="$BATS_TEST_TMPDIR/bin:$PATH"
   export FAKE_CALLS="$BATS_TEST_TMPDIR/calls"
   export GITHUB_STEP_SUMMARY="$BATS_TEST_TMPDIR/summary.md"
@@ -116,4 +122,46 @@ two_pages() {
   run bash -e "$SCRIPT"
   [ "$status" -ne 0 ]
   [[ "$output" != *"All jobs passed"* ]]
+}
+
+# no_result <job number> - jobs 1 to 3 on one page, the given one with no conclusion yet
+no_result() {
+  page p1.json 1 3
+  jq --arg name "job $1" '(.jobs[] | select(.name == $name) | .conclusion) = null' "$BATS_TEST_TMPDIR/p1.json" >"$BATS_TEST_TMPDIR/p1.tmp" &&
+    mv "$BATS_TEST_TMPDIR/p1.tmp" "$BATS_TEST_TMPDIR/p1.json"
+  one_page
+}
+
+# settles [failing job number] - what that page holds after a wait
+settles() {
+  page p1.json.settled 1 3 "${1:-0}"
+  export FAKE_SETTLED="$BATS_TEST_TMPDIR/p1.json.settled"
+}
+
+@test "waits for a job's result, then judges it" {
+  no_result 2
+  settles 2
+  run bash -e "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"One or more jobs failed or were cancelled"* ]]
+  grep -qF '| job 2 | ❌ failure |' "$GITHUB_STEP_SUMMARY"
+}
+
+@test "passes once every job has a result" {
+  no_result 2
+  settles
+  run bash -e "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "$(grep -c '| ✅ success |' "$GITHUB_STEP_SUMMARY")" -eq 3 ]
+}
+
+@test "fails, naming the job, when its result has not arrived after a wait well inside the job's timeout" {
+  no_result 2
+  run bash -e "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"::error::"*"job 2"* ]]
+  [[ "$output" != *"All jobs passed"* ]]
+  limit=$(yq -r '.jobs.summary["timeout-minutes"]' "$REPO_ROOT/.github/workflows/_summary.yaml")
+  waited=$(awk '/^sleep/ { s += $2 } END { print s + 0 }' "$FAKE_CALLS")
+  [ "$waited" -ge 30 ] && [ "$waited" -le $((limit * 30)) ]
 }

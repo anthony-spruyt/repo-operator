@@ -7,11 +7,6 @@ on:
   pull_request:
     branches:
       - "main"
-    types:
-      - "opened"
-      - "synchronize"
-      - "reopened"
-      - "labeled"
   push:
     branches:
       - "main"
@@ -20,9 +15,8 @@ on:
 permissions: {}
 
 jobs:
-  # A label other than xfg/plan must not post a green summary over a failed run
   lint:
-    if: "github.event_name != 'workflow_dispatch' && (github.event.action != 'labeled' || github.event.label.name == 'xfg/plan')"
+    if: "github.event_name != 'workflow_dispatch'"
     permissions:
       actions: "read"
       contents: "read"
@@ -39,13 +33,11 @@ jobs:
     secrets: "inherit"
 
   sonar:
-    if: "github.event.action != 'labeled' || github.event.label.name == 'xfg/plan'"
     permissions: {}
     uses: "./.github/workflows/_sonar-new-issues.yaml"
 
   # Lints each affected repo with the planned lint files; skips unless the PR changes a lint path
   lint-canary:
-    if: "github.event.action != 'labeled' || github.event.label.name == 'xfg/plan'"
     permissions:
       contents: "read"
     uses: "./.github/workflows/lint-canary.yaml"
@@ -59,13 +51,14 @@ jobs:
     timeout-minutes: 10
     needs:
       - "lint"
+    # !cancelled(), not always(): label-rerun.yaml cancels this run and waits for it to end
     if: >-
-      always() &&
-      (github.event.action != 'labeled' || github.event.label.name == 'xfg/plan') &&
+      !cancelled() &&
       (github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'))
     permissions:
       contents: "read"
+      pull-requests: "read"
     concurrency:
       group: "xfg-preview-${{ github.ref }}"
       cancel-in-progress: true
@@ -98,8 +91,16 @@ jobs:
         env:
           EVENT_NAME: "${{ github.event_name }}"
           HEAD_REF: "${{ github.head_ref }}"
-          HAS_LABEL: "${{ contains(github.event.pull_request.labels.*.name, 'xfg/plan') }}"
+          GH_TOKEN: "${{ github.token }}"
+          REPO: "${{ github.repository }}"
+          PR_NUMBER: "${{ github.event.pull_request.number }}"
         run: |
+          export HAS_LABEL=false
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            # Read live: a re-run gets the labels of the original event
+            labels=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/labels" --jq '.[].name')
+            if grep -qxF 'xfg/plan' <<<"$labels"; then HAS_LABEL=true; fi
+          fi
           echo "run=$(git diff --name-only HEAD^1 HEAD | .github/scripts/xfg-preview-needed.sh)" >> "$GITHUB_OUTPUT"
 
       - name: "Preview notice"
@@ -382,7 +383,7 @@ jobs:
       - "xfg-apply"
       - "sonar"
       - "lint-canary"
-    if: "always() && (github.event.action != 'labeled' || github.event.label.name == 'xfg/plan')"
+    if: "always()"
     permissions:
       actions: "read"
       contents: "read"

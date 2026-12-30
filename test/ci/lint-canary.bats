@@ -5,7 +5,6 @@ setup() {
   REPO_ROOT="$(cd "${BATS_TEST_DIRNAME}/../.." && pwd)"
   CI="$REPO_ROOT/.github/workflows/ci.yaml"
   CANARY="$REPO_ROOT/.github/workflows/lint-canary.yaml"
-  GUARD="github.event.action != 'labeled' || github.event.label.name == 'xfg/plan'"
   SRC="$REPO_ROOT/src"
 }
 
@@ -26,10 +25,8 @@ allowlist() {
 }
 
 @test "ci.yaml calls the canary and summary judges it" {
-  run yq -o=json -I0 '.jobs["lint-canary"] | del(.if)' "$CI"
+  run yq -o=json -I0 '.jobs["lint-canary"]' "$CI"
   [ "$output" = '{"permissions":{"contents":"read"},"uses":"./.github/workflows/lint-canary.yaml","secrets":"inherit"}' ]
-  run yq -r '.jobs["lint-canary"].if' "$CI"
-  [ "$output" = "$GUARD" ]
   run yq -r '.jobs.summary.needs | any_c(. == "lint-canary")' "$CI"
   [ "$output" = "true" ]
 }
