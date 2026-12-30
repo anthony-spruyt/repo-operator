@@ -115,7 +115,7 @@ jobs:
 
       - name: "Preview Sync"
         if: "steps.needed.outputs.run == 'true'"
-        uses: "anthony-spruyt/xfg@833e087a88b1495816a18960225268cedd4f8594" # v9.0.4
+        uses: "anthony-spruyt/xfg@4eab5eeccaa38d4617d1cafa980c3a0e5385e6de" # v9.0.5
         with:
           config: "./src"
           dry-run: true
@@ -124,7 +124,7 @@ jobs:
 
       - name: "Preview Secrets Sync"
         if: "steps.needed.outputs.run == 'true'"
-        uses: "anthony-spruyt/xfg@833e087a88b1495816a18960225268cedd4f8594" # v9.0.4
+        uses: "anthony-spruyt/xfg@4eab5eeccaa38d4617d1cafa980c3a0e5385e6de" # v9.0.5
         with:
           command: "secrets-sync"
           config: "./src"
@@ -264,7 +264,7 @@ jobs:
 
       - name: "Plan Sync"
         if: "steps.changes.outputs.run_sync == 'true'"
-        uses: "anthony-spruyt/xfg@833e087a88b1495816a18960225268cedd4f8594" # v9.0.4
+        uses: "anthony-spruyt/xfg@4eab5eeccaa38d4617d1cafa980c3a0e5385e6de" # v9.0.5
         with:
           config: "./src"
           dry-run: true
@@ -273,7 +273,7 @@ jobs:
 
       - name: "Plan Secrets Sync"
         if: "steps.changes.outputs.run_sync == 'true'"
-        uses: "anthony-spruyt/xfg@833e087a88b1495816a18960225268cedd4f8594" # v9.0.4
+        uses: "anthony-spruyt/xfg@4eab5eeccaa38d4617d1cafa980c3a0e5385e6de" # v9.0.5
         with:
           command: "secrets-sync"
           config: "./src"
@@ -331,7 +331,7 @@ jobs:
         run: ".github/scripts/check-xfg-config.sh src"
 
       - name: "Apply Sync"
-        uses: "anthony-spruyt/xfg@833e087a88b1495816a18960225268cedd4f8594" # v9.0.4
+        uses: "anthony-spruyt/xfg@4eab5eeccaa38d4617d1cafa980c3a0e5385e6de" # v9.0.5
         env:
           OPENROUTER_API_KEY: "${{ secrets.OPENROUTER_API_KEY }}"
           LITELLM_BASE_URL: "${{ secrets.LITELLM_HOST != '' && format('https://{0}/v1', secrets.LITELLM_HOST) || '' }}"
@@ -344,7 +344,7 @@ jobs:
           github-app-private-key: "${{ secrets.APP_PRIVATE_KEY }}"
 
       - name: "Apply Secrets Sync"
-        uses: "anthony-spruyt/xfg@833e087a88b1495816a18960225268cedd4f8594" # v9.0.4
+        uses: "anthony-spruyt/xfg@4eab5eeccaa38d4617d1cafa980c3a0e5385e6de" # v9.0.5
         env:
           RELEASE_PLEASE_APP_CLIENT_ID: "${{ secrets.RELEASE_PLEASE_APP_CLIENT_ID }}"
           RELEASE_PLEASE_APP_PRIVATE_KEY: "${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}"
