@@ -62,7 +62,7 @@ EOF
 }
 
 @test "the ci.yaml template cancels a PR's older run, and gives every other run its own group" {
-  pr="github.event_name == 'pull_request' && github.event.action != 'labeled'"
+  pr="github.event_name == 'pull_request'"
   run yq -o=json -I0 '.concurrency' "$WORKFLOWS/ci.yaml"
   [ "$output" = "$(jq -cn --arg pr "$pr" '{group: "${{ github.workflow }}-${{ \($pr) && github.event.pull_request.number || github.run_id }}", "cancel-in-progress": "${{ \($pr) }}"}')" ]
 }
@@ -171,17 +171,9 @@ EOF
   [ "$output" = '["string",true,"${{ inputs.dockerhub-namespace }}","${{ secrets.DOCKERHUB_TOKEN }}"]' ]
 }
 
-@test "xfg's ci.yaml overlay adds the labeled trigger and guards every template job with it" {
-  overlay='.repos[] | select(.git == "https://github.com/anthony-spruyt/xfg.git") | .files[".github/workflows/ci.yaml"].content'
-  guard="github.event.action != 'labeled' || github.event.label.name == 'run-integration'"
-  run yq -o=json -I0 "$overlay | .on.pull_request.types" "$SRC/repos.yaml"
-  [ "$output" = '["opened","synchronize","reopened","labeled"]' ]
-  run yq -o=json -I0 "$overlay | [(.jobs | keys), (.jobs | to_entries | map(.value.if))]" "$SRC/repos.yaml"
-  [ "$output" = "$(jq -cn --arg g "$guard" '[["lint","repo","image","sonar","summary"],[$g,$g,$g,$g,"always() && (\($g))"]]')" ]
-  run yq -o=json -I0 '.jobs | keys' "$WORKFLOWS/ci.yaml"
-  [ "$output" = '["lint","repo","image","summary"]' ]
-  run yq -o=json -I0 '.groups.sonar.files[".github/workflows/ci.yaml"].content.jobs | keys' "$SRC/groups.yaml"
-  [ "$output" = '["sonar","summary"]' ]
+@test "xfg's ci.yaml overlay only lets the repo job read PRs, whose labels its ci-repo.yaml reads" {
+  run yq -o=json -I0 '.repos[] | select(.git == "https://github.com/anthony-spruyt/xfg.git") | .files[".github/workflows/ci.yaml"].content' "$SRC/repos.yaml"
+  [ "$output" = '{"jobs":{"repo":{"permissions":{"contents":"read","pull-requests":"read"}}}}' ]
 }
 
 @test "every group that syncs a ci.yaml calling ci-repo.yaml also gets the seed" {
