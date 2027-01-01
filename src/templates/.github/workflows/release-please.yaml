@@ -18,7 +18,7 @@ jobs:
   release:
     permissions:
       contents: "read"
-    uses: "anthony-spruyt/repo-operator/.github/workflows/_release-please.yaml@e56bcdf8685503959ba0a375c85ad551e6df07ad" # main
+    uses: "anthony-spruyt/repo-operator/.github/workflows/_release-please.yaml@1b3f6c01c5846b32e1fb8f3cf08998c65bf7edbe" # main
     secrets:
       RELEASE_PLEASE_APP_CLIENT_ID: "${{ secrets.RELEASE_PLEASE_APP_CLIENT_ID }}"
       RELEASE_PLEASE_APP_PRIVATE_KEY: "${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}"
