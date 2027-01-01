@@ -561,7 +561,7 @@ groups:
           jobs:
             sonar:
               permissions: {}
-              uses: "anthony-spruyt/repo-operator/.github/workflows/_sonar-new-issues.yaml@e56bcdf8685503959ba0a375c85ad551e6df07ad" # main
+              uses: "anthony-spruyt/repo-operator/.github/workflows/_sonar-new-issues.yaml@1b3f6c01c5846b32e1fb8f3cf08998c65bf7edbe" # main
             summary:
               needs:
                 $arrayMerge: append

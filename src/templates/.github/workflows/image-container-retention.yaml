@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: "read"
       packages: "write"
-    uses: "anthony-spruyt/repo-operator/.github/workflows/_container-retention.yaml@e56bcdf8685503959ba0a375c85ad551e6df07ad" # main
+    uses: "anthony-spruyt/repo-operator/.github/workflows/_container-retention.yaml@1b3f6c01c5846b32e1fb8f3cf08998c65bf7edbe" # main
     with:
       # Scheduled runs get no inputs, so only a dispatch can dry-run
       dry-run: "${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}"

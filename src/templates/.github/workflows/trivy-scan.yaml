@@ -12,8 +12,8 @@ permissions:
   packages: "read"
 jobs:
   scan-fs:
-    uses: "anthony-spruyt/repo-operator/.github/workflows/_trivy-fs.yaml@e56bcdf8685503959ba0a375c85ad551e6df07ad" # main
+    uses: "anthony-spruyt/repo-operator/.github/workflows/_trivy-fs.yaml@1b3f6c01c5846b32e1fb8f3cf08998c65bf7edbe" # main
   scan-image:
-    uses: "anthony-spruyt/repo-operator/.github/workflows/_trivy-img.yaml@e56bcdf8685503959ba0a375c85ad551e6df07ad" # main
+    uses: "anthony-spruyt/repo-operator/.github/workflows/_trivy-img.yaml@1b3f6c01c5846b32e1fb8f3cf08998c65bf7edbe" # main
     secrets:
       GHCR_READ_TOKEN: "${{ secrets.GHCR_READ_TOKEN }}"
