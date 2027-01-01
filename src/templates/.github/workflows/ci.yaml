@@ -24,7 +24,7 @@ jobs:
       actions: "read"
       contents: "read"
       security-events: "write"
-    uses: "anthony-spruyt/repo-operator/.github/workflows/_lint.yaml@1b3f6c01c5846b32e1fb8f3cf08998c65bf7edbe" # main
+    uses: "anthony-spruyt/repo-operator/.github/workflows/_lint.yaml@dd1dd4bc17b47150bd4e2ca0b59fae8dad18b037" # main
 
   # Repo-only jobs go in ci-repo.yaml, which the repo owns; xfg seeds it once
   repo:
@@ -44,7 +44,7 @@ jobs:
     if: "!cancelled() && needs.lint.result == 'success' && (needs.repo.result == 'success' || needs.repo.result == 'skipped')"
     permissions:
       contents: "read"
-    uses: "anthony-spruyt/repo-operator/.github/workflows/_images.yaml@1b3f6c01c5846b32e1fb8f3cf08998c65bf7edbe" # main
+    uses: "anthony-spruyt/repo-operator/.github/workflows/_images.yaml@dd1dd4bc17b47150bd4e2ca0b59fae8dad18b037" # main
 
   # The one required check from CI: it judges every job in the run, the repo / ... jobs included
   summary:
@@ -56,4 +56,4 @@ jobs:
     permissions:
       actions: "read"
       contents: "read"
-    uses: "anthony-spruyt/repo-operator/.github/workflows/_summary.yaml@1b3f6c01c5846b32e1fb8f3cf08998c65bf7edbe" # main
+    uses: "anthony-spruyt/repo-operator/.github/workflows/_summary.yaml@dd1dd4bc17b47150bd4e2ca0b59fae8dad18b037" # main
